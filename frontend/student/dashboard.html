@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard | HPOJ System</title>
+    <meta name="description" content="Student Dashboard - View problems and submit solutions">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+
+<body>
+    <div class="page-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="logo-icon">HP</div>
+                <div class="logo-text">
+                    HPOJ System
+                    <span>Student Portal</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-section="problems">
+                    <span>Problems</span>
+                </a>
+                <a href="#" class="nav-item" data-section="submissions">
+                    <span>My Submissions</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar">S</div>
+                    <div class="user-details">
+                        <div class="user-name">Loading...</div>
+                        <div class="user-role">student</div>
+                    </div>
+                </div>
+                <button class="btn btn-secondary btn-block mt-md" id="logoutBtn">
+                    Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Problems Section -->
+            <section id="problemsSection" class="fade-in">
+                <!-- QR Code removed as per request -->
+
+                <!-- Stats -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon blue">P</div>
+                        <div class="stat-content">
+                            <div class="stat-value" id="totalProblems">-</div>
+                            <div class="stat-label">Available Problems</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon green">S</div>
+                        <div class="stat-content">
+                            <div class="stat-value" id="submittedCount">-</div>
+                            <div class="stat-label">Submitted</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon purple">W</div>
+                        <div class="stat-content">
+                            <div class="stat-value" id="pendingCount">-</div>
+                            <div class="stat-label">Pending</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Problems Table -->
+                <div class="glass-card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            Approved Problems
+                        </h3>
+                    </div>
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Title</th>
+                                    <th>Created By</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="problemsTable">
+                                <tr>
+                                    <td colspan="6" class="text-center">
+                                        <div class="spinner"></div>
+                                        <p class="mt-md text-muted">Loading problems...</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Submissions Section (Hidden by default) -->
+            <section id="submissionsSection" class="hidden fade-in">
+                <div class="card-header" style="border: none; padding: 0; margin-bottom: var(--space-xl);">
+                    <h1>My Submissions</h1>
+                    <span class="badge badge-student">Student View</span>
+                </div>
+
+                <div class="glass-card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            Submission History
+                        </h3>
+                    </div>
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Problem</th>
+                                    <th>Submitted At</th>
+                                    <th>Marks</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="submissionsTable">
+                                <tr>
+                                    <td colspan="5" class="text-center">
+                                        <div class="spinner"></div>
+                                        <p class="mt-md text-muted">Loading submissions...</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- View Problem Modal -->
+    <div class="modal-overlay" id="problemModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Problem Details</h3>
+                <button class="modal-close" onclick="closeModal('problemModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="problemDetails">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('problemModal')">Close</button>
+                <button class="btn btn-primary" id="submitSolutionBtn">Submit Solution</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Submit Solution Modal -->
+    <div class="modal-overlay" id="submitModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Submit Solution</h3>
+                <button class="modal-close" onclick="closeModal('submitModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="submitMessage" class="alert hidden"></div>
+
+                <div class="crypto-info mb-lg">
+                    <div class="crypto-info-title">Security</div>
+                    <div class="crypto-item">
+                        <span class="crypto-label">Content</span>
+                        <span class="crypto-value">AES-256 encrypted</span>
+                    </div>
+                    <div class="crypto-item">
+                        <span class="crypto-label">Integrity</span>
+                        <span class="crypto-value">SHA-256 hash</span>
+                    </div>
+                </div>
+
+                <form id="submitForm">
+                    <input type="hidden" id="submitProblemId">
+                    <div class="form-group">
+                        <label class="form-label">Problem</label>
+                        <input type="text" class="form-input" id="submitProblemTitle" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Your Solution</label>
+                        <textarea class="form-input form-textarea" id="solutionContent"
+                            placeholder="Enter your solution here..." required></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('submitModal')">Cancel</button>
+                <button class="btn btn-success" onclick="submitSolution()">
+                    Encrypt & Submit
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/app.js"></script>
+    <script>
+        // Check authentication
+        if (!requireAuth() || !requireRole(['student'])) {
+            // Redirect handled by requireAuth/requireRole
+        }
+
+        let currentProblemId = null;
+        let problemsData = [];
+        let submissionsData = [];
+
+        // Navigation
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                const section = item.dataset.section;
+
+                // Update active nav
+                document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                item.classList.add('active');
+
+                // Show section
+                document.getElementById('problemsSection').classList.add('hidden');
+                document.getElementById('submissionsSection').classList.add('hidden');
+                document.getElementById(`${section}Section`).classList.remove('hidden');
+
+                // Load data
+                if (section === 'submissions') loadMySubmissions();
+            });
+        });
+
+        // Load student problems
+        async function loadStudentProblems() {
+            try {
+                const data = await apiRequest('/problems');
+                problemsData = data.problems || [];
+
+                document.getElementById('totalProblems').textContent = problemsData.length;
+
+                const tbody = document.getElementById('problemsTable');
+                if (problemsData.length > 0) {
+                    tbody.innerHTML = problemsData.map((p, i) => {
+                        try {
+                            return `
+                                <tr class="stagger-item">
+                                    <td>${p.id}</td>
+                                    <td><strong>${truncate(p.title, 40)}</strong></td>
+                                    <td>${p.created_by_name || '-'}</td>
+                                    <td>${formatDate(p.created_at)}</td>
+                                    <td>${getStatusBadge(p.status)}</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-secondary" onclick="viewProblem(${p.id})">
+                                            View
+                                        </button>
+                                    </td>
+                                </tr>
+                            `;
+                        } catch (err) {
+                            console.error('Error rendering row for problem', p.id, err);
+                            return '';
+                        }
+                    }).join('');
+                } else {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="6">
+                                <div class="empty-state">
+                                    <div class="empty-state-icon">!</div>
+                                    <div class="empty-state-title">No approved problems available</div>
+                                    <div class="empty-state-text">Check back later for new problems.</div>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }
+
+                // Update submission stats
+                loadSubmissionStats();
+            } catch (error) {
+                console.error('Failed to load problems:', error);
+            }
+        }
+
+        // Load my submissions
+        async function loadMySubmissions() {
+            try {
+                const data = await apiRequest('/submissions');
+                submissionsData = data.submissions || [];
+
+                const tbody = document.getElementById('submissionsTable');
+                if (submissionsData.length > 0) {
+                    tbody.innerHTML = submissionsData.map((s, i) => `
+                        <tr class="stagger-item">
+                            <td>${s.id}</td>
+                            <td>${truncate(s.problem_title, 30)}</td>
+                            <td>${formatDate(s.submitted_at)}</td>
+                            <td>${s.marks !== null ?
+                            `<strong class="text-success">${s.marks}/100</strong>` :
+                            '<span class="text-muted">Pending</span>'}</td>
+                            <td>
+                                <button class="btn btn-sm btn-secondary" onclick="viewSubmissionDetails(${s.id})">
+                                    View
+                                </button>
+                            </td>
+                        </tr>
+                    `).join('');
+                } else {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="5">
+                                <div class="empty-state">
+                                    <div class="empty-state-icon">!</div>
+                                    <div class="empty-state-title">No submissions yet</div>
+                                    <div class="empty-state-text">Submit solutions to problems to see them here.</div>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }
+            } catch (error) {
+                console.error('Failed to load submissions:', error);
+            }
+        }
+
+        // Load submission stats
+        async function loadSubmissionStats() {
+            try {
+                const data = await apiRequest('/submissions');
+                const submissions = data.submissions || [];
+
+                document.getElementById('submittedCount').textContent = submissions.length;
+                document.getElementById('pendingCount').textContent =
+                    problemsData.length - submissions.length;
+            } catch (error) {
+                console.error('Failed to load stats:', error);
+            }
+        }
+
+        // View problem details
+        async function viewProblem(id) {
+            currentProblemId = id;
+            openModal('problemModal');
+
+            const container = document.getElementById('problemDetails');
+            container.innerHTML = '<div class="spinner"></div>';
+
+            try {
+                const data = await apiRequest(`/problems/${id}`);
+                const p = data.problem;
+
+                container.innerHTML = `
+                    <h4>${p.title}</h4>
+                    <div class="crypto-info mt-lg mb-lg">
+                        <div class="crypto-info-title">Cryptographic Info</div>
+                        <div class="crypto-item">
+                            <span class="crypto-label">Content Hash</span>
+                            <span class="crypto-value">${truncate(p.contentHash, 20)}...</span>
+                        </div>
+                        <div class="crypto-item">
+                            <span class="crypto-label">Status</span>
+                            <span class="crypto-value">${p.status}</span>
+                        </div>
+                        ${p.approvalSignature ? `
+                        <div class="crypto-item">
+                            <span class="crypto-label">Approval Signature</span>
+                            <span class="crypto-value signature-verified">RSA Authenticated</span>
+                        </div>
+                        ` : ''}
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Problem Content</label>
+                        <div class="signature-box" style="color: var(--neutral-200); max-height: 200px;">
+                            ${p.content || 'Content encrypted - view from approved source'}
+                        </div>
+                    </div>
+                    <p class="text-small text-muted">Created by: ${p.createdBy} on ${formatDate(p.createdAt)}</p>
+                `;
+
+                // Check if already submitted
+                const submissions = await apiRequest('/submissions');
+                const alreadySubmitted = submissions.submissions?.some(s => s.problem_id === id);
+
+                const submitBtn = document.getElementById('submitSolutionBtn');
+                if (alreadySubmitted) {
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = 'Already Submitted';
+                } else {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Submit Solution';
+                    submitBtn.onclick = () => openSubmitModal(id, p.title);
+                }
+            } catch (error) {
+                container.innerHTML = `<div class="alert alert-error">${error.message}</div>`;
+            }
+        }
+
+        // Open submit modal
+        function openSubmitModal(problemId, title) {
+            closeModal('problemModal');
+            document.getElementById('submitProblemId').value = problemId;
+            document.getElementById('submitProblemTitle').value = title;
+            document.getElementById('solutionContent').value = '';
+            hideAlert('submitMessage');
+            openModal('submitModal');
+        }
+
+        // Submit solution
+        async function submitSolution() {
+            const problemId = document.getElementById('submitProblemId').value;
+            const content = document.getElementById('solutionContent').value;
+
+            if (!content.trim()) {
+                showAlert('submitMessage', 'error', 'Please enter your solution');
+                return;
+            }
+
+            try {
+                const data = await apiRequest('/submissions', {
+                    method: 'POST',
+                    body: JSON.stringify({ problemId: parseInt(problemId), content })
+                });
+
+                if (data.success) {
+                    showAlert('submitMessage', 'success',
+                        `Solution submitted! Hash: ${truncate(data.submission.contentHash, 16)}...`);
+                    setTimeout(() => {
+                        closeModal('submitModal');
+                        loadStudentProblems();
+                        loadMySubmissions();
+                    }, 2000);
+                } else {
+                    showAlert('submitMessage', 'error', data.message);
+                }
+            } catch (error) {
+                showAlert('submitMessage', 'error', error.message);
+            }
+        }
+
+        // View submission details
+        async function viewSubmissionDetails(id) {
+            try {
+                const data = await apiRequest(`/submissions/${id}`);
+                const s = data.submission;
+
+                alert(`Submission #${s.id}\n\nProblem: ${s.problemTitle}\nHash: ${s.contentHash}\nMarks: ${s.evaluation?.marks || 'Pending'}\n\nSubmitted: ${formatDate(s.submittedAt)}`);
+            } catch (error) {
+                alert('Failed to load submission details');
+            }
+        }
+
+        // Initialize
+        loadStudentProblems();
+    </script>
+</body>
+
+</html>

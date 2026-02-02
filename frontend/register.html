@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | HPOJ System</title>
+    <meta name="description" content="Create your account for Secure Academic Problem Lifecycle Management System">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+    <div class="auth-container">
+        <div class="auth-card fade-in">
+            <div class="auth-header">
+                <div class="auth-logo"><span class="nav-icon">HP</span></div>
+                <h1 class="auth-title">Create Account</h1>
+                <p class="auth-subtitle">Join HPOJ Lab Evaluation System</p>
+            </div>
+
+            <form id="registerForm" class="auth-form">
+                <div id="registerMessage" class="alert hidden"></div>
+
+                <div class="form-group">
+                    <label class="form-label" for="username">Username</label>
+                    <input type="text" id="username" class="form-input" placeholder="Choose a username" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="email">Email</label>
+                    <input type="email" id="email" class="form-input" placeholder="your.email@university.edu" required>
+                    <p class="form-hint">OTP will be sent to this email for verification</p>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password">Password</label>
+                    <input type="password" id="password" class="form-input" placeholder="Create a strong password"
+                        required minlength="6">
+                    <p class="form-hint">Minimum 6 characters (stored with bcrypt hash + salt)</p>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="confirmPassword">Confirm Password</label>
+                    <input type="password" id="confirmPassword" class="form-input" placeholder="Confirm your password"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="role">Select Role</label>
+                    <select id="role" class="form-input form-select" required>
+                        <option value="">-- Select your role --</option>
+                        <option value="student">Student</option>
+                        <option value="faculty">Faculty</option>
+                        <option value="admin">Course Mentor / Admin</option>
+                    </select>
+                </div>
+
+                <!-- Role Description -->
+                <div id="roleDescription" class="crypto-info hidden mb-lg">
+                    <div class="crypto-info-title" id="roleTitle"></div>
+                    <div id="rolePermissions"></div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block btn-lg" id="registerBtn">
+                    <span>Create Account</span>
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                Already have an account? <a href="login.html">Sign In</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Security Info -->
+    <div style="position: fixed; bottom: 20px; right: 20px;">
+        <div class="crypto-info">
+            <div class="crypto-info-title">Security Features</div>
+            <div class="crypto-item">
+                <span class="crypto-label">Password Storage</span>
+                <span class="crypto-value">bcrypt + salt</span>
+            </div>
+            <div class="crypto-item">
+                <span class="crypto-label">RSA Keys</span>
+                <span class="crypto-value">2048-bit generated</span>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        const roleDescriptions = {
+            student: {
+                title: 'Student Permissions',
+                permissions: [
+                    '✓ View approved problems',
+                    '✓ Submit solutions',
+                    '✗ Cannot create problems',
+                    '✗ Cannot approve or evaluate'
+                ]
+            },
+            faculty: {
+                title: 'Faculty Permissions',
+                permissions: [
+                    '✓ Create academic problems',
+                    '✓ View student submissions',
+                    '✓ Evaluate and grade submissions',
+                    '✗ Cannot approve own problems'
+                ]
+            },
+            admin: {
+                title: 'Admin Permissions',
+                permissions: [
+                    '✓ Approve/reject problems',
+                    '✓ Digitally sign approvals',
+                    '✓ View all audit logs',
+                    '✗ Cannot submit or evaluate'
+                ]
+            }
+        };
+
+        // Role selection handler
+        document.getElementById('role').addEventListener('change', (e) => {
+            const role = e.target.value;
+            const descContainer = document.getElementById('roleDescription');
+
+            if (role && roleDescriptions[role]) {
+                const desc = roleDescriptions[role];
+                document.getElementById('roleTitle').textContent = desc.title;
+                document.getElementById('rolePermissions').innerHTML = desc.permissions
+                    .map(p => `<div class="crypto-item"><span>${p}</span></div>`)
+                    .join('');
+                descContainer.classList.remove('hidden');
+            } else {
+                descContainer.classList.add('hidden');
+            }
+        });
+
+        // Registration form handler
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const username = document.getElementById('username').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const role = document.getElementById('role').value;
+            const messageDiv = document.getElementById('registerMessage');
+            const registerBtn = document.getElementById('registerBtn');
+
+            // Validate passwords match
+            if (password !== confirmPassword) {
+                messageDiv.className = 'alert alert-error';
+                messageDiv.innerHTML = '<span>Passwords do not match</span>';
+                messageDiv.classList.remove('hidden');
+                return;
+            }
+
+            registerBtn.disabled = true;
+            registerBtn.innerHTML = '<span class="spinner"></span>';
+
+            try {
+                const response = await fetch(`${API_BASE}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, email, password, role })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    messageDiv.className = 'alert alert-success';
+                    messageDiv.innerHTML = `
+                        <span>Account created successfully! RSA keys generated. Redirecting to login...</span>
+                    `;
+                    messageDiv.classList.remove('hidden');
+
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 2000);
+                } else {
+                    messageDiv.className = 'alert alert-error';
+                    messageDiv.innerHTML = `<span>${data.message}</span>`;
+                    messageDiv.classList.remove('hidden');
+                }
+            } catch (error) {
+                messageDiv.className = 'alert alert-error';
+                messageDiv.innerHTML = '<span>Registration failed. Please try again.</span>';
+                messageDiv.classList.remove('hidden');
+            }
+
+            registerBtn.disabled = false;
+            registerBtn.innerHTML = '<span>Create Account</span>';
+        });
+    </script>
+</body>
+
+</html>

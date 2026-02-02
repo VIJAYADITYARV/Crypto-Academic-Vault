@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HPOJ - Lab Evaluation System</title>
+    <meta name="description"
+        content="A professional, secure platform for managing academic problems with end-to-end encryption and digital signatures.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body class="landing-page">
+    <nav class="landing-nav fade-in">
+        <div class="logo">
+            <div class="logo-icon">HP</div>
+            <span>HPOJ System</span>
+        </div>
+        <div class="nav-links">
+            <a href="login.html" class="btn btn-secondary">Login</a>
+            <a href="register.html" class="btn btn-primary">Get Started</a>
+        </div>
+    </nav>
+
+    <main class="landing-main">
+        <section class="hero-section fade-in">
+            <h1 class="hero-title">Secure Academic Problem <br><span>Lifecycle Management</span></h1>
+            <p class="hero-subtitle">Protecting intellectual property through advanced cryptography, multi-factor
+                authentication, and tamper-evident audit logs.</p>
+            <div class="hero-actions">
+                <a href="register.html" class="btn btn-primary btn-lg">Create Account</a>
+                <a href="login.html" class="btn btn-secondary btn-lg">Sign In</a>
+            </div>
+        </section>
+
+        <section class="features-grid stagger-container">
+            <div class="glass-card feature-card stagger-item">
+                <div class="feature-icon purple">AES</div>
+                <h3>End-to-End Encryption</h3>
+                <p>All problem content and solutions are encrypted using industry-standard AES-256 algorithm before
+                    storage.</p>
+            </div>
+            <div class="glass-card feature-card stagger-item">
+                <div class="feature-icon blue">RSA</div>
+                <h3>Digital Signatures</h3>
+                <p>Ensure non-repudiation with RSA-2048 digital signatures for approvals and evaluations.</p>
+            </div>
+            <div class="glass-card feature-card stagger-item">
+                <div class="feature-icon green">MFA</div>
+                <h3>Multi-Factor Auth</h3>
+                <p>Secure login with password and time-limited 6-digit OTP codes for all user roles.</p>
+            </div>
+            <div class="glass-card feature-card stagger-item">
+                <div class="feature-icon yellow">SHA</div>
+                <h3>Tamper-Evident Logs</h3>
+                <p>A continuous SHA-256 hash chain ensures the integrity of every action recorded in the system.</p>
+            </div>
+        </section>
+
+        <section class="rbac-showcase fade-in glass-card">
+            <div class="showcase-content">
+                <h2>Precision Access Control</h2>
+                <p>The system implements a rigid Role-Based Access Control (RBAC) matrix for Students, Faculty, and
+                    Admin users.</p>
+                <div class="role-grid">
+                    <div class="role-item">
+                        <span class="badge badge-student">Student</span>
+                        <p>Access approved problems and submit solutions securely.</p>
+                    </div>
+                    <div class="role-item">
+                        <span class="badge badge-faculty">Faculty</span>
+                        <p>Create encrypted problems and evaluate solutions with signatures.</p>
+                    </div>
+                    <div class="role-item">
+                        <span class="badge badge-admin">Admin</span>
+                        <p>Verify signatures, approve problems, and monitor audit integrity.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="landing-footer">
+        <p>&copy; 2026 HPOJ System. Built for security-first problem management.</p>
+    </footer>
+
+    <script src="js/app.js"></script>
+</body>
+
+</html>

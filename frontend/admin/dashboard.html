@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | HPOJ System</title>
+    <meta name="description" content="Admin Dashboard - Approve problems and view audit logs">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+
+<body>
+    <div class="page-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="logo-icon">HP</div>
+                <div class="logo-text">
+                    HPOJ System
+                    <span>Admin Portal</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-section="problems">
+                    <span>Problem Approval</span>
+                </a>
+                <a href="#" class="nav-item" data-section="audit">
+                    <span>Audit Logs</span>
+                </a>
+                <a href="#" class="nav-item" data-section="integrity">
+                    <span>Log Integrity</span>
+                </a>
+                <a href="#" class="nav-item" data-section="policy">
+                    <span>Security Policy</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar">A</div>
+                    <div class="user-details">
+                        <div class="user-name">Loading...</div>
+                        <div class="user-role">admin</div>
+                    </div>
+                </div>
+                <button class="btn btn-secondary btn-block mt-md" id="logoutBtn">
+                    Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Problem Approval Section -->
+            <section id="problemsSection" class="fade-in">
+                <div class="card-header" style="border: none; padding: 0; margin-bottom: var(--space-xl);">
+                    <h1>Problem Approval</h1>
+                    <span class="badge badge-admin">Admin View</span>
+                </div>
+
+                <!-- Stats -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon yellow">P</div>
+                        <div class="stat-content">
+                            <div class="stat-value" id="pendingCount">-</div>
+                            <div class="stat-label">Pending Approval</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon green">A</div>
+                        <div class="stat-content">
+                            <div class="stat-value" id="approvedCount">-</div>
+                            <div class="stat-label">Approved</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon red" style="background: linear-gradient(135deg, #ef4444, #dc2626);">R
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-value" id="rejectedCount">-</div>
+                            <div class="stat-label">Rejected</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon purple">L</div>
+                        <div class="stat-content">
+                            <div class="stat-value" id="auditCount">-</div>
+                            <div class="stat-label">Audit Entries</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Problems Table -->
+                <div class="glass-card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            All Problems
+                        </h3>
+                    </div>
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Title</th>
+                                    <th>Created By</th>
+                                    <th>Status</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="problemsTable">
+                                <tr>
+                                    <td colspan="6" class="text-center">
+                                        <div class="spinner"></div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Audit Logs Section -->
+            <section id="auditSection" class="hidden fade-in">
+                <div class="card-header" style="border: none; padding: 0; margin-bottom: var(--space-xl);">
+                    <h1>Audit Logs</h1>
+                    <span class="badge badge-admin">Tamper-Evident</span>
+                </div>
+
+                <div class="glass-card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            System Activity Log
+                        </h3>
+                        <div class="flex gap-md">
+                            <select class="form-input form-select" id="actionFilter" style="width: 200px;">
+                                <option value="">All Actions</option>
+                                <option value="USER_REGISTERED">User Registered</option>
+                                <option value="LOGIN">Login</option>
+                                <option value="PROBLEM_CREATED">Problem Created</option>
+                                <option value="PROBLEM_APPROVED">Problem Approved</option>
+                                <option value="SOLUTION_SUBMITTED">Solution Submitted</option>
+                                <option value="SUBMISSION_EVALUATED">Submission Evaluated</option>
+                            </select>
+                            <button class="btn btn-primary btn-sm" onclick="loadAuditLogs()">
+                                Refresh
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>User</th>
+                                    <th>Role</th>
+                                    <th>Action</th>
+                                    <th>Target</th>
+                                    <th>Timestamp</th>
+                                    <th>Hash</th>
+                                </tr>
+                            </thead>
+                            <tbody id="auditTable">
+                                <tr>
+                                    <td colspan="7" class="text-center">
+                                        <div class="spinner"></div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Integrity Verification Section -->
+            <section id="integritySection" class="hidden fade-in">
+                <div class="card-header" style="border: none; padding: 0; margin-bottom: var(--space-xl);">
+                    <h1>Log Integrity Verification</h1>
+                    <span class="badge badge-admin">Hash Chain</span>
+                </div>
+
+                <div class="glass-card">
+                    <div class="crypto-info mb-lg">
+                        <div class="crypto-info-title">Tamper-Evidence Mechanism</div>
+                        <div class="crypto-item">
+                            <span class="crypto-label">Algorithm</span>
+                            <span class="crypto-value">SHA-256 Hash Chain</span>
+                        </div>
+                        <div class="crypto-item">
+                            <span class="crypto-label">Each log contains</span>
+                            <span class="crypto-value">Hash of previous entry</span>
+                        </div>
+                        <div class="crypto-item">
+                            <span class="crypto-label">Verification</span>
+                            <span class="crypto-value">Recalculate & compare all hashes</span>
+                        </div>
+                    </div>
+
+                    <div id="integrityResult" class="mb-lg">
+                        <p class="text-muted">Click verify to check the integrity of all audit logs.</p>
+                    </div>
+
+                    <button class="btn btn-primary" onclick="verifyIntegrity()">
+                        Verify Audit Log Integrity
+                    </button>
+                </div>
+
+                <!-- Audit Stats -->
+                <div class="glass-card mt-lg">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            Audit Statistics
+                        </h3>
+                    </div>
+                    <div id="auditStats" class="stats-grid"
+                        style="grid-template-columns: repeat(2, 1fr); gap: var(--space-md); padding: var(--space-md);">
+                        <div class="stat-card" style="padding: var(--space-sm);">
+                            <div class="stat-content">
+                                <div class="stat-value" id="totalVerified">-</div>
+                                <div class="stat-label">Verified Logs</div>
+                            </div>
+                        </div>
+                        <div class="stat-card" style="padding: var(--space-sm);">
+                            <div class="stat-content">
+                                <div class="stat-value" id="lastHash" style="font-size: 0.8rem; word-break: break-all;">
+                                    -</div>
+                                <div class="stat-label">Latest Hash</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Security Policy Section -->
+            <section id="policySection" class="hidden fade-in">
+                <div class="card-header" style="border: none; padding: 0; margin-bottom: var(--space-xl);">
+                    <h1>Security Design & Policy</h1>
+                    <span class="badge badge-admin">Evaluation Reference</span>
+                </div>
+
+                <div class="glass-card">
+                    <div class="card-header">
+                        <h3 class="card-title">Access Control Matrix (RBAC)</h3>
+                    </div>
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Feature</th>
+                                    <th>Student</th>
+                                    <th>Faculty</th>
+                                    <th>Admin</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>View Problems</td>
+                                    <td>✅ Approved</td>
+                                    <td>✅ Own/Approved</td>
+                                    <td>✅ All</td>
+                                </tr>
+                                <tr>
+                                    <td>Create Problems</td>
+                                    <td>❌</td>
+                                    <td>✅ (AES-256)</td>
+                                    <td>❌</td>
+                                </tr>
+                                <tr>
+                                    <td>Approve Problems</td>
+                                    <td>❌</td>
+                                    <td>❌</td>
+                                    <td>✅ (RSA Sign)</td>
+                                </tr>
+                                <tr>
+                                    <td>Submit Solution</td>
+                                    <td>✅</td>
+                                    <td>❌</td>
+                                    <td>❌</td>
+                                </tr>
+                                <tr>
+                                    <td>Evaluate</td>
+                                    <td>❌</td>
+                                    <td>✅</td>
+                                    <td>❌</td>
+                                </tr>
+                                <tr>
+                                    <td>Audit Logs</td>
+                                    <td>❌</td>
+                                    <td>❌</td>
+                                    <td>✅ (Hash Chain)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="grid mt-lg" style="grid-template-columns: repeat(2, 1fr); gap: var(--space-lg);">
+                    <div class="glass-card">
+                        <div class="card-header">
+                            <h3 class="card-title">Cryptographic Standards</h3>
+                        </div>
+                        <div class="crypto-info" style="background: transparent; border: none;">
+                            <div class="crypto-item">
+                                <span class="crypto-label">Hashing</span>
+                                <span class="crypto-value">bcrypt (Passwords) / SHA-256 (Data)</span>
+                            </div>
+                            <div class="crypto-item">
+                                <span class="crypto-label">Encryption</span>
+                                <span class="crypto-value">AES-256-CBC (Problem Content)</span>
+                            </div>
+                            <div class="crypto-item">
+                                <span class="crypto-label">Key Exchange</span>
+                                <span class="crypto-value">RSA-2048 OAEP</span>
+                            </div>
+                            <div class="crypto-item">
+                                <span class="crypto-label">Signatures</span>
+                                <span class="crypto-value">RSA-SHA256 (PKCS#1 v1.5)</span>
+                            </div>
+                            <div class="crypto-item">
+                                <span class="crypto-label">MFA Factor</span>
+                                <span class="crypto-value">6-Digit Time-Limited OTP</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card">
+                        <div class="card-header">
+                            <h3 class="card-title">Attack Countermeasures</h3>
+                        </div>
+                        <div class="crypto-info" style="background: transparent; border: none;">
+                            <div class="crypto-item">
+                                <span class="crypto-label">Brute Force</span>
+                                <span class="crypto-value">3-Attempt Login Lockout</span>
+                            </div>
+                            <div class="crypto-item">
+                                <span class="crypto-label">SQL Injection</span>
+                                <span class="crypto-value">Parameterized Prepared Statements</span>
+                            </div>
+                            <div class="crypto-item">
+                                <span class="crypto-label">XSS</span>
+                                <span class="crypto-value">HTML Sanitization & Content Security Policy</span>
+                            </div>
+                            <div class="crypto-item">
+                                <span class="crypto-label">Tampering</span>
+                                <span class="crypto-value">Cryptographic Hash Chains & Signatures</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Approve/Reject Modal -->
+    <div class="modal-overlay" id="approvalModal">
+        <div class="modal" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3 class="modal-title">Review Problem</h3>
+                <button class="modal-close" onclick="closeModal('approvalModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="approvalMessage" class="alert hidden"></div>
+                <div id="problemDetails">
+                    <div class="spinner"></div>
+                </div>
+
+                <div id="approvalActions" class="hidden mt-lg">
+                    <div class="crypto-info mb-lg">
+                        <div class="crypto-info-title">Approval Security</div>
+                        <div class="crypto-item">
+                            <span class="crypto-label">Signature</span>
+                            <span class="crypto-value">RSA-2048 digital signature</span>
+                        </div>
+                        <div class="crypto-item">
+                            <span class="crypto-label">Data Signed</span>
+                            <span class="crypto-value">Problem ID + Hash + Timestamp</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Rejection Reason (if rejecting)</label>
+                        <textarea class="form-input form-textarea" id="rejectionReason"
+                            placeholder="Enter reason for rejection..." style="min-height: 80px;"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" id="approvalFooter">
+                <button class="btn btn-secondary" onclick="closeModal('approvalModal')">Cancel</button>
+                <button class="btn btn-danger" id="rejectBtn" onclick="rejectProblem()">
+                    Reject
+                </button>
+                <button class="btn btn-success" id="approveBtn" onclick="approveProblem()">
+                    Approve & Sign
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Signature Verification Modal -->
+    <div class="modal-overlay" id="signatureModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Signature Verification</h3>
+                <button class="modal-close" onclick="closeModal('signatureModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="signatureDetails">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('signatureModal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/app.js"></script>
+    <script>
+        // Check authentication
+        if (!requireAuth() || !requireRole(['admin'])) {
+            // Redirect handled
+        }
+
+        let currentProblemId = null;
+
+        // Navigation
+        function showSection(section) {
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            document.querySelector(`[data-section="${section}"]`)?.classList.add('active');
+
+            document.getElementById('problemsSection').classList.add('hidden');
+            document.getElementById('auditSection').classList.add('hidden');
+            document.getElementById('integritySection').classList.add('hidden');
+            document.getElementById('policySection').classList.add('hidden');
+            document.getElementById(`${section}Section`).classList.remove('hidden');
+
+            if (section === 'problems') loadAdminProblems();
+            if (section === 'audit') loadAuditLogs();
+            if (section === 'integrity') loadAuditStats();
+        }
+
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                showSection(item.dataset.section);
+            });
+        });
+
+        // Filter audit logs
+        document.getElementById('actionFilter').addEventListener('change', loadAuditLogs);
+
+        // Load admin problems
+        async function loadAdminProblems() {
+            try {
+                const data = await apiRequest('/problems');
+                const problems = data.problems || [];
+
+                const pending = problems.filter(p => p.status === 'pending');
+                const approved = problems.filter(p => p.status === 'approved');
+                const rejected = problems.filter(p => p.status === 'rejected');
+
+                document.getElementById('pendingCount').textContent = pending.length;
+                document.getElementById('approvedCount').textContent = approved.length;
+                document.getElementById('rejectedCount').textContent = rejected.length;
+
+                const tbody = document.getElementById('problemsTable');
+                if (problems.length > 0) {
+                    tbody.innerHTML = problems.map(p => {
+                        try {
+                            return `
+                                <tr class="stagger-item">
+                                    <td>${p.id}</td>
+                                    <td><strong>${truncate(p.title, 35)}</strong></td>
+                                    <td>${p.created_by_name || 'Unknown'}</td>
+                                    <td>${getStatusBadge(p.status)}</td>
+                                    <td>${formatDate(p.created_at)}</td>
+                                    <td>
+                                        ${p.status === 'pending' ? `
+                                            <button class="btn btn-sm btn-primary" onclick="openApprovalModal(${p.id})">
+                                                Review
+                                            </button>
+                                        ` : p.status === 'approved' ? `
+                                            <button class="btn btn-sm btn-secondary" onclick="verifySignature(${p.id})">
+                                                Verify Sig
+                                            </button>
+                                        ` : `
+                                            <span class="text-muted">Rejected</span>
+                                        `}
+                                    </td>
+                                </tr>
+                            `;
+                        } catch (err) {
+                            console.error('Error rendering row for problem', p.id, err);
+                            return '';
+                        }
+                    }).join('');
+                } else {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="6">
+                                <div class="empty-state">
+                                    <div class="empty-state-icon">!</div>
+                                    <div class="empty-state-title">No problems yet</div>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }
+            } catch (error) {
+                console.error('Failed to load problems:', error);
+            }
+        }
+
+
+
+        // Load audit logs
+        async function loadAuditLogs() {
+            const actionFilter = document.getElementById('actionFilter').value;
+            const tbody = document.getElementById('auditTable');
+            tbody.innerHTML = '<tr><td colspan="7" class="text-center"><div class="spinner"></div></td></tr>';
+
+            try {
+                let endpoint = '/audit?limit=50';
+                if (actionFilter) endpoint += `&action=${actionFilter}`;
+
+                const data = await apiRequest(endpoint);
+                const logs = data.logs || [];
+
+                document.getElementById('auditCount').textContent = data.total || logs.length;
+
+                if (logs.length > 0) {
+                    tbody.innerHTML = logs.map(l => `
+                        <tr class="stagger-item">
+                            <td>${l.id}</td>
+                            <td>${l.username || 'System'}</td>
+                            <td>${l.role ? getRoleBadge(l.role) : '-'}</td>
+                            <td><code class="text-small">${l.action}</code></td>
+                            <td>${l.target_type ? `${l.target_type}:${l.target_id}` : '-'}</td>
+                            <td>${formatDate(l.timestamp)}</td>
+                            <td>
+                                <span class="text-mono text-small" title="${l.log_hash}">
+                                    ${truncate(l.log_hash, 12)}...
+                                </span>
+                            </td>
+                        </tr>
+                    `).join('');
+                } else {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="7">
+                                <div class="empty-state">
+                                    <div class="empty-state-icon">!</div>
+                                    <div class="empty-state-title">No audit logs found</div>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }
+            } catch (error) {
+                tbody.innerHTML = `<tr><td colspan="7"><div class="alert alert-error">${error.message}</div></td></tr>`;
+            }
+        }
+
+        // Load audit stats
+        async function loadAuditStats() {
+            const container = document.getElementById('auditStats');
+
+            try {
+                const data = await apiRequest('/audit/stats');
+                const stats = data.stats;
+
+                container.innerHTML = `
+                    <div class="stats-grid" style="margin: 0;">
+                        ${stats.actionStats.slice(0, 4).map(s => `
+                            <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--glass-border);">
+                                <span>${s.action}</span>
+                                <strong>${s.count}</strong>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            } catch (error) {
+                container.innerHTML = `<div class="alert alert-error">${error.message}</div>`;
+            }
+        }
+
+        // Verify integrity
+        async function verifyIntegrity() {
+            const container = document.getElementById('integrityResult');
+            container.innerHTML = '<div class="spinner"></div><p class="mt-md">Verifying hash chain...</p>';
+
+            try {
+                const data = await apiRequest('/audit/verify');
+                const result = data.integrity;
+
+                if (result.valid) {
+                    container.innerHTML = `
+                        <div class="alert alert-success">
+                            <span>Status: Verified</span>
+                        </div>
+                    `;
+                } else {
+                    container.innerHTML = `
+                        <div class="alert alert-error">
+                            <span>Status: Integrity Compromised!</span>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                container.innerHTML = `<div class="alert alert-error">${error.message}</div>`;
+            }
+        }
+
+        // Open approval modal
+        async function openApprovalModal(id) {
+            currentProblemId = id;
+            openModal('approvalModal');
+
+            const container = document.getElementById('problemDetails');
+            const actions = document.getElementById('approvalActions');
+            const footer = document.getElementById('approvalFooter');
+
+            container.innerHTML = '<div class="spinner"></div>';
+            actions.classList.add('hidden');
+
+            try {
+                const data = await apiRequest(`/problems/${id}`);
+                const p = data.problem;
+
+                container.innerHTML = `
+                    <h4>${p.title}</h4>
+                    <p class="text-muted mb-lg">Created by: ${p.createdBy} on ${formatDate(p.createdAt)}</p>
+                    
+                    <div class="crypto-info mb-lg">
+                        <div class="crypto-info-title">Content Verification</div>
+                        <div class="crypto-item">
+                            <span class="crypto-label">SHA-256 Hash</span>
+                            <span class="crypto-value text-mono">${truncate(p.contentHash, 32)}...</span>
+                        </div>
+                        <div class="crypto-item">
+                            <span class="crypto-label">Encryption</span>
+                            <span class="crypto-value">AES-256-CBC</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Problem Content (Decrypted)</label>
+                        <div class="signature-box" style="color: var(--neutral-200); max-height: 200px;">
+                            ${p.content || 'Content could not be decrypted'}
+                        </div>
+                    </div>
+                `;
+
+                actions.classList.remove('hidden');
+                document.getElementById('approveBtn').classList.remove('hidden');
+                document.getElementById('rejectBtn').classList.remove('hidden');
+            } catch (error) {
+                container.innerHTML = `<div class="alert alert-error">${error.message}</div>`;
+            }
+        }
+
+        // Approve problem
+        async function approveProblem() {
+            if (!currentProblemId) return;
+
+            try {
+                const data = await apiRequest(`/problems/${currentProblemId}/approve`, {
+                    method: 'POST',
+                    body: JSON.stringify({})
+                });
+
+                if (data.success) {
+                    showAlert('approvalMessage', 'success',
+                        `Problem approved! Digital signature: ${truncate(data.approval.signature, 24)}...`);
+
+                    document.getElementById('approveBtn').classList.add('hidden');
+                    document.getElementById('rejectBtn').classList.add('hidden');
+
+                    setTimeout(() => {
+                        closeModal('approvalModal');
+                        loadAdminProblems();
+                    }, 2000);
+                } else {
+                    showAlert('approvalMessage', 'error', data.message);
+                }
+            } catch (error) {
+                showAlert('approvalMessage', 'error', error.message);
+            }
+        }
+
+        // Reject problem
+        async function rejectProblem() {
+            if (!currentProblemId) return;
+
+            const reason = document.getElementById('rejectionReason').value;
+
+            try {
+                const data = await apiRequest(`/problems/${currentProblemId}/reject`, {
+                    method: 'POST',
+                    body: JSON.stringify({ reason })
+                });
+
+                if (data.success) {
+                    showAlert('approvalMessage', 'success', 'Problem rejected.');
+                    setTimeout(() => {
+                        closeModal('approvalModal');
+                        loadAdminProblems();
+                    }, 1500);
+                } else {
+                    showAlert('approvalMessage', 'error', data.message);
+                }
+            } catch (error) {
+                showAlert('approvalMessage', 'error', error.message);
+            }
+        }
+
+        // Verify signature
+        async function verifySignature(id) {
+            openModal('signatureModal');
+            const container = document.getElementById('signatureDetails');
+            container.innerHTML = '<div class="spinner"></div>';
+
+            try {
+                const data = await apiRequest(`/problems/${id}/verify-signature`);
+                const v = data.verification;
+
+                container.innerHTML = `
+                    <div class="alert ${v.signatureValid ? 'alert-success' : 'alert-error'} mb-lg">
+                        <span class="alert-icon">${v.signatureValid ? 'OK' : 'ERR'}</span>
+                        <strong>Signature ${v.signatureValid ? 'Valid' : 'Invalid'}!</strong>
+                    </div>
+                    
+
+                    <div class="crypto-info mb-lg">
+                        <div class="crypto-info-title">Signed Data</div>
+                        <div class="crypto-item">
+                            <span class="crypto-label">Problem ID</span>
+                            <span class="crypto-value">${v.approvalData.problemId}</span>
+                        </div>
+                        <div class="crypto-item">
+                            <span class="crypto-label">Content Hash</span>
+                            <span class="crypto-value">${truncate(v.approvalData.contentHash, 20)}...</span>
+                        </div>
+                        <div class="crypto-item">
+                            <span class="crypto-label">Approved At</span>
+                            <span class="crypto-value">${formatDate(v.approvalData.approvedAt)}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">RSA Signature (Base64)</label>
+                        <div class="signature-box">${v.signature}</div>
+                    </div>
+                `;
+            } catch (error) {
+                container.innerHTML = `<div class="alert alert-error">${error.message}</div>`;
+            }
+        }
+
+        // Initialize
+        loadAdminProblems();
+        loadAuditLogs();
+    </script>
+</body>
+
+</html>
